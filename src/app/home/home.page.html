@@ -1,0 +1,157 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>💳 Harcama Takip</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="light" (click)="tumHarcamalariSil()">
+        <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- ── Özet Kartı ─────────────────────────────── -->
+  <div class="ozet-karti">
+    <h2>Toplam Harcama</h2>
+    <p class="toplam-tutar">{{ tutarFormatla(toplamHarcama) }}</p>
+    <p class="adet-bilgi">
+      {{ harcamaSayisi }} kayıt
+      <span *ngIf="aktifFiltre !== 'Tümü'">({{ aktifFiltre }})</span>
+    </p>
+  </div>
+
+  <!-- ── Harcama Ekleme Formu ───────────────────── -->
+  <ion-card class="form-karti">
+    <ion-card-header>
+      <ion-card-title>Yeni Harcama Ekle</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <!-- Harcama Adı -->
+      <ion-input
+        [(ngModel)]="harcamaAdi"
+        placeholder="ör: Kahve, Market, Taksi..."
+        fill="outline"
+        label="Harcama Adı"
+        label-placement="floating"
+        [clearInput]="true"
+      ></ion-input>
+
+      <!-- Tutar -->
+      <ion-input
+        [(ngModel)]="harcamaTutar"
+        type="number"
+        placeholder="0.00"
+        fill="outline"
+        label="Tutar (₺)"
+        label-placement="floating"
+        min="0"
+      ></ion-input>
+
+      <!-- Kategori -->
+      <ion-select
+        [(ngModel)]="harcamaKategori"
+        placeholder="Kategori seçin"
+        fill="outline"
+        label="Kategori"
+        label-placement="floating"
+        interface="action-sheet"
+      >
+        <ion-select-option
+          *ngFor="let kat of kategoriler"
+          [value]="kat.deger"
+        >
+          {{ kat.ikon }} {{ kat.deger }}
+        </ion-select-option>
+      </ion-select>
+
+      <!-- Ekle Butonu -->
+      <ion-button
+        expand="block"
+        class="ekle-btn"
+        (click)="harcamaEkle()"
+      >
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Harcama Ekle
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ── Kategori Filtresi ──────────────────────── -->
+  <div class="kategori-filtre-bar">
+    <div
+      *ngFor="let filtre of filtreler"
+      class="filtre-chip"
+      [class.aktif]="aktifFiltre === filtre"
+      (click)="filtreSecChange(filtre)"
+    >
+      {{ filtre }}
+    </div>
+  </div>
+
+  <!-- ── Harcama Listesi Başlığı ────────────────── -->
+  <p class="liste-baslik">Harcamalar</p>
+
+  <!-- ── Boş Durum ──────────────────────────────── -->
+  <div class="bos-durum" *ngIf="filtrelenmisHarcamalar.length === 0">
+    <span class="ikon">💸</span>
+    <p>Henüz harcama kaydı yok.<br>
+       Yukarıdaki formu doldurarak<br>
+       ilk kaydınızı ekleyin.</p>
+  </div>
+
+  <!-- ── Harcama Listesi ─────────────────────────── -->
+  <!-- *ngFor direktifi ile dinamik listeleme -->
+  <ion-list lines="none">
+    <ion-item-sliding
+      *ngFor="let harcama of filtrelenmisHarcamalar; trackBy: trackById"
+    >
+      <!-- Harcama Kartı -->
+      <ion-item class="harcama-item">
+        <!-- Kategori İkon -->
+        <div
+          slot="start"
+          class="kategori-ikon"
+          [ngStyle]="{
+            background: kategoriRenk(harcama.kategori).bg,
+            'border-color': kategoriRenk(harcama.kategori).border
+          }"
+        >
+          {{ kategoriRenk(harcama.kategori).ikon }}
+        </div>
+
+        <!-- Bilgi Alanı -->
+        <ion-label>
+          <p class="harcama-adi">{{ harcama.ad }}</p>
+          <p>
+            <span
+              class="kategori-badge"
+              [ngStyle]="{
+                background: kategoriRenk(harcama.kategori).bg,
+                color: kategoriRenk(harcama.kategori).text,
+                'border-color': kategoriRenk(harcama.kategori).border
+              }"
+            >{{ harcama.kategori }}</span>
+          </p>
+          <p class="harcama-tarih">{{ tarihFormatla(harcama.tarih) }}</p>
+        </ion-label>
+
+        <!-- Tutar -->
+        <div slot="end" class="tutar-alan">
+          <p class="harcama-tutar">{{ tutarFormatla(harcama.tutar) }}</p>
+        </div>
+      </ion-item>
+
+      <!-- ion-item-sliding ile kaydırmalı silme -->
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="silmeOnayGoster(harcama)">
+          <ion-icon slot="top" name="trash-outline"></ion-icon>
+          Sil
+        </ion-item-option>
+      </ion-item-options>
+
+    </ion-item-sliding>
+  </ion-list>
+
+</ion-content>

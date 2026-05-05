@@ -1,0 +1,7 @@
+{
+  "name": "ht",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
